@@ -1,0 +1,25 @@
+<view class="hero">
+  <text class="muted-light">{{user.nickname}}</text>
+  <view class="balance">{{user.balance}}<text class="unit">积分</text></view>
+  <view class="row-between sub">
+    <text>冻结 {{user.frozen}}</text>
+    <text>信用分 {{user.creditScore}}</text>
+  </view>
+</view>
+
+<view class="card">
+  <view class="row-between">
+    <text class="bold">积分流水</text>
+    <text class="muted" bindtap="reconcile">对账校验</text>
+  </view>
+  <view class="empty" wx:if="{{flows.length === 0}}">暂无流水</view>
+  <view class="flow" wx:for="{{flows}}" wx:key="flowNo">
+    <view>
+      <text class="bold">{{item.typeText}}</text>
+      <text class="muted block">{{item.timeText}}</text>
+    </view>
+    <text class="{{item.delta > 0 ? 'in' : 'out'}}">{{item.delta > 0 ? '+' : ''}}{{item.delta}}</text>
+  </view>
+</view>
+
+<view class="btn-primary" bindtap="reset">重置演示数据</view>

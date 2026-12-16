@@ -1,0 +1,59 @@
+const store = require('../../utils/store')
+
+Page({
+  data: { task: null, leftText: '' },
+
+  onLoad(q) {
+    this.taskNo = q.taskNo
+  },
+
+  onShow() {
+    this.refresh()
+  },
+
+  refresh() {
+    const task = store.findTask(this.taskNo)
+    const me = store.currentUser().openid
+    let leftText = ''
+    if (task) {
+      const ms = task.deadline - Date.now()
+      leftText = ms > 0 ? Math.floor(ms / 3600000) + ' 小时' : '已过期'
+    }
+    this.setData({ task, leftText, isRunner: !!(task && task.runnerId === me) })
+  },
+
+  accept() {
+    const r = store.acceptTask(this.taskNo)
+    if (r.code !== 0) return wx.showToast({ title: r.message, icon: 'none' })
+    wx.showToast({ title: '接单成功', icon: 'success' })
+    this.refresh()
+  },
+
+  confirm() {
+    wx.showModal({
+      title: '确认收货',
+      content: '确认后将把冻结的积分划转给跑腿方',
+      success: (res) => {
+        if (!res.confirm) return
+        const r = store.confirmTask(this.taskNo)
+        if (r.code !== 0) return wx.showToast({ title: r.message, icon: 'none' })
+        wx.showToast({ title: '已完成', icon: 'success' })
+        this.refresh()
+      }
+    })
+  },
+
+  cancel() {
+    wx.showModal({
+      title: '取消任务',
+      content: '取消后冻结的积分将解冻回账户',
+      success: (res) => {
+        if (!res.confirm) return
+        const r = store.cancelTask(this.taskNo)
+        if (r.code !== 0) return wx.showToast({ title: r.message, icon: 'none' })
+        wx.showToast({ title: '已取消', icon: 'success' })
+        this.refresh()
+      }
+    })
+  }
+})

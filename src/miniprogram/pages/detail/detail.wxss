@@ -1,0 +1,14 @@
+.line {
+  display: flex;
+  justify-content: space-between;
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid #F1F5F9;
+}
+.line:last-child { border-bottom: none; }
+.reward { color: #4F46E5; font-weight: 600; font-size: 34rpx; }
+.state {
+  text-align: center;
+  color: #059669;
+  padding: 40rpx 0;
+  font-size: 30rpx;
+}

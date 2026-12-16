@@ -1,0 +1,17 @@
+<view class="tabs">
+  <view class="tab {{tab === 'mine' ? 'on' : ''}}" bindtap="switchTab" data-tab="mine">我发布的</view>
+  <view class="tab {{tab === 'taken' ? 'on' : ''}}" bindtap="switchTab" data-tab="taken">我接的</view>
+</view>
+
+<view class="empty" wx:if="{{list.length === 0}}">暂无订单</view>
+
+<view class="card" wx:for="{{list}}" wx:key="taskNo" bindtap="goDetail" data-no="{{item.taskNo}}">
+  <view class="row-between">
+    <text class="bold">{{item.pickupPoint}}</text>
+    <text class="reward">{{item.rewardPoint}} 积分</text>
+  </view>
+  <view class="row-between mt12">
+    <text class="muted">送 {{item.dorm}} · {{item.count}} 件</text>
+    <text class="chip {{item.status === 'PENDING' ? 'chip-open' : (item.status === 'DONE' ? 'chip-done' : 'chip-doing')}}">{{item.statusText}}</text>
+  </view>
+</view>

@@ -1,0 +1,41 @@
+<view class="card">
+  <view class="field">
+    <text class="label">取件点</text>
+    <input class="input" placeholder="如：菜鸟驿站 3 号柜" value="{{form.pickupPoint}}"
+           bindinput="onInput" data-key="pickupPoint" />
+  </view>
+  <view class="field">
+    <text class="label">取件码</text>
+    <input class="input" placeholder="如：8-2-1234" value="{{form.code}}"
+           bindinput="onInput" data-key="code" />
+  </view>
+  <view class="field">
+    <text class="label">送达宿舍楼</text>
+    <input class="input" placeholder="如：4 号楼" value="{{form.dorm}}"
+           bindinput="onInput" data-key="dorm" />
+  </view>
+  <view class="field">
+    <text class="label">包裹件数</text>
+    <input class="input" type="number" value="{{form.count}}"
+           bindinput="onInput" data-key="count" />
+  </view>
+  <view class="field">
+    <text class="label">酬劳积分</text>
+    <input class="input" type="number" placeholder="发布时冻结，完成后支付" value="{{form.rewardPoint}}"
+           bindinput="onInput" data-key="rewardPoint" />
+  </view>
+  <view class="field">
+    <text class="label">有效时长</text>
+    <picker mode="selector" range="{{hourOptions}}" bindchange="onHours">
+      <view class="picker">{{form.hours}} 小时</view>
+    </picker>
+  </view>
+</view>
+
+<view class="tip" wx:if="{{balance < form.rewardPoint}}">
+  当前可用 {{balance}} 分，还差 {{form.rewardPoint - balance}} 分
+</view>
+
+<button class="btn-primary" bindtap="submit" disabled="{{submitting}}">
+  {{submitting ? '提交中…' : '发布并冻结 ' + (form.rewardPoint || 0) + ' 积分'}}
+</button>

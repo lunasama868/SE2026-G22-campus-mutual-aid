@@ -1,0 +1,54 @@
+page {
+  background: #F8FAFC;
+  color: #0F172A;
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 28rpx;
+}
+
+.card {
+  background: #FFFFFF;
+  border: 1rpx solid #E2E8F0;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin: 16rpx 24rpx;
+}
+
+.row { display: flex; align-items: center; }
+.row-between { display: flex; align-items: center; justify-content: space-between; }
+.muted { color: #64748B; font-size: 24rpx; }
+.accent { color: #4F46E5; }
+.bold { font-weight: 600; }
+
+.btn-primary {
+  background: #4F46E5;
+  color: #FFFFFF;
+  border-radius: 12rpx;
+  text-align: center;
+  padding: 22rpx 0;
+  font-size: 30rpx;
+  margin: 24rpx;
+}
+
+.btn-primary[disabled] {
+  background: #CBD5E1;
+  color: #FFFFFF;
+}
+
+.chip {
+  display: inline-block;
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+}
+
+.chip-open { background: #EEF2FF; color: #4F46E5; }
+.chip-doing { background: #E0F2FE; color: #0EA5E9; }
+.chip-done { background: #ECFDF5; color: #059669; }
+.chip-cancel { background: #F1F5F9; color: #64748B; }
+
+.empty {
+  text-align: center;
+  color: #94A3B8;
+  padding: 120rpx 0;
+  font-size: 26rpx;
+}

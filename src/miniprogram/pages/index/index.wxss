@@ -1,0 +1,9 @@
+.top-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24rpx 24rpx 8rpx;
+}
+.reward { color: #4F46E5; font-weight: 600; font-size: 32rpx; }
+.mt12 { margin-top: 12rpx; }
+.ml12 { margin-left: 12rpx; }

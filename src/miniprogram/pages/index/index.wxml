@@ -1,0 +1,25 @@
+<view class="top-line">
+  <text class="bold">待接任务</text>
+  <text class="muted">共 {{list.length}} 条</text>
+</view>
+
+<view class="empty" wx:if="{{list.length === 0}}">暂时没有待接任务，去发一个吧</view>
+
+<view class="card" wx:for="{{list}}" wx:key="taskNo" bindtap="goDetail" data-no="{{item.taskNo}}">
+  <view class="row-between">
+    <text class="bold">{{item.pickupPoint}}</text>
+    <text class="reward">{{item.rewardPoint}} 积分</text>
+  </view>
+  <view class="row-between mt12">
+    <text class="muted">送 {{item.dorm}} · {{item.count}} 件</text>
+    <text class="muted">{{item.leftText}}</text>
+  </view>
+  <view class="row-between mt12">
+    <view class="row">
+      <text class="chip chip-open">待接单</text>
+      <text class="muted ml12">发布者：{{item.publisherName}}</text>
+    </view>
+  </view>
+</view>
+
+<view class="btn-primary" bindtap="goPublish">发布代取任务</view>

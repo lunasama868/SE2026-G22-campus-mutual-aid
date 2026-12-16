@@ -1,0 +1,215 @@
+/**
+ * 本地数据层（mock）：完整实现积分账本的两段式流转
+ * 后续只需把同名函数替换为云函数调用即可，页面不用改。
+ */
+const KEY = 'campus_mutual_aid_state'
+const DAY = 24 * 60 * 60 * 1000
+
+const DEFAULT_USER = {
+  openid: 'demo-openid',
+  nickname: '罗嘉昊',
+  creditScore: 72,
+  balance: 120,
+  frozen: 0
+}
+
+function seedTasks() {
+  const now = Date.now()
+  return [
+    {
+      taskNo: 'T1001', type: 'express', publisherId: 'u2', publisherName: '王同学',
+      pickupPoint: '菜鸟驿站 3 号柜', code: '8-2-1234', count: 1,
+      dorm: '4 号楼', rewardPoint: 10, status: 'PENDING',
+      deadline: now + 4 * 3600 * 1000
+    },
+    {
+      taskNo: 'T1002', type: 'express', publisherId: 'u3', publisherName: '李同学',
+      pickupPoint: '东门快递柜', code: 'A-0912', count: 2,
+      dorm: '7 号楼', rewardPoint: 16, status: 'PENDING',
+      deadline: now + 8 * 3600 * 1000
+    },
+    {
+      taskNo: 'T1003', type: 'express', publisherId: 'u4', publisherName: '陈同学',
+      pickupPoint: '菜鸟驿站 1 号柜', code: '3-7-5821', count: 1,
+      dorm: '2 号楼', rewardPoint: 8, status: 'PENDING',
+      deadline: now - 3600 * 1000
+    }
+  ]
+}
+
+let state = null
+
+function load() {
+  const raw = wx.getStorageSync(KEY)
+  if (raw && raw.user) return raw
+  return { user: JSON.parse(JSON.stringify(DEFAULT_USER)), tasks: seedTasks(), flows: [], initialBalance: DEFAULT_USER.balance }
+}
+
+function save() {
+  wx.setStorageSync(KEY, state)
+}
+
+function init(force) {
+  state = force ? null : load()
+  if (!state) state = load()
+  save()
+  if (!state.tasks.length) {
+    state.tasks = seedTasks()
+    save()
+  }
+}
+
+function ensure() {
+  if (!state) init()
+  return state
+}
+
+function currentUser() { return ensure().user }
+
+function listTasks() {
+  const now = Date.now()
+  return ensure().tasks.filter(t => t.status === 'PENDING' && t.deadline > now)
+}
+
+function myPublished() {
+  const me = currentUser().openid
+  return ensure().tasks.filter(t => t.publisherId === me)
+}
+
+function myAccepted() {
+  const me = currentUser().openid
+  return ensure().tasks.filter(t => t.runnerId === me)
+}
+
+function findTask(taskNo) {
+  return ensure().tasks.find(t => t.taskNo === taskNo)
+}
+
+function pushFlow(type, delta, balanceAfter, orderNo, idemKey) {
+  const s = ensure()
+  if (idemKey && s.flows.some(f => f.idemKey === idemKey)) return false
+  s.flows.unshift({
+    flowNo: 'FL' + Date.now() + Math.floor(Math.random() * 900 + 100),
+    userId: s.user.openid, orderNo: orderNo || '',
+    type, delta, balanceAfter, idemKey,
+    createdAt: Date.now()
+  })
+  return true
+}
+
+/** 发布任务：冻结积分（两段式第一步） */
+function createTask(form, idemKey) {
+  const s = ensure()
+  if (idemKey && s.flows.some(f => f.idemKey === idemKey)) {
+    return { code: 1, message: '重复请求' }
+  }
+  const reward = Number(form.rewardPoint)
+  if (!reward || reward <= 0) return { code: 1, message: '酬劳积分必须大于 0' }
+  if (s.user.balance < reward) return { code: 1, message: '积分不足，还差 ' + (reward - s.user.balance) + ' 分' }
+
+  s.user.balance -= reward
+  s.user.frozen += reward
+  const taskNo = 'T' + Date.now()
+  const task = {
+    taskNo, type: 'express',
+    publisherId: s.user.openid, publisherName: s.user.nickname,
+    pickupPoint: form.pickupPoint, code: form.code, count: Number(form.count) || 1,
+    dorm: form.dorm, rewardPoint: reward, status: 'PENDING',
+    deadline: Date.now() + (Number(form.hours) || 4) * 3600 * 1000
+  }
+  s.tasks.unshift(task)
+  pushFlow('FREEZE', -reward, s.user.balance, taskNo, idemKey || ('freeze:' + taskNo))
+  save()
+  return { code: 0, data: task }
+}
+
+/** 接单 */
+function acceptTask(taskNo) {
+  const s = ensure()
+  const t = findTask(taskNo)
+  if (!t) return { code: 1, message: '任务不存在' }
+  if (t.status !== 'PENDING') return { code: 1, message: '手慢了，该任务已被接单' }
+  if (t.publisherId === s.user.openid) return { code: 1, message: '不能接自己发布的任务' }
+  if (t.deadline <= Date.now()) return { code: 1, message: '任务已过期' }
+  t.status = 'ACCEPTED'
+  t.runnerId = s.user.openid
+  t.runnerName = s.user.nickname
+  t.acceptedAt = Date.now()
+  save()
+  return { code: 0, data: t }
+}
+
+/** 确认收货：解冻需求方、划转给跑腿方（两段式第二步） */
+function confirmTask(taskNo) {
+  const s = ensure()
+  const t = findTask(taskNo)
+  if (!t) return { code: 1, message: '任务不存在' }
+  if (t.status !== 'ACCEPTED') return { code: 1, message: '当前状态不可确认' }
+  const me = s.user.openid
+  const isPublisher = t.publisherId === me
+  const isRunner = t.runnerId === me
+
+  if (isPublisher && !isRunner) {
+    // 我是发布者：解冻并支付给跑腿方
+    s.user.frozen = Math.max(0, s.user.frozen - t.rewardPoint)
+    t.status = 'DONE'
+    t.finishedAt = Date.now()
+    pushFlow('TRANSFER', 0, s.user.balance, taskNo, 'done:' + taskNo)
+  } else if (isRunner) {
+    // 我是跑腿方：演示环境下模拟「发布者已确认」，积分入账
+    s.user.balance += t.rewardPoint
+    t.status = 'DONE'
+    t.finishedAt = Date.now()
+    pushFlow('EARN', t.rewardPoint, s.user.balance, taskNo, 'earn:' + taskNo)
+  } else {
+    return { code: 1, message: '只有订单双方可以确认' }
+  }
+  save()
+  return { code: 0, data: t }
+}
+
+/** 取消：解冻积分 */
+function cancelTask(taskNo) {
+  const s = ensure()
+  const t = findTask(taskNo)
+  if (!t) return { code: 1, message: '任务不存在' }
+  if (t.status !== 'PENDING') return { code: 1, message: '任务已被接单，无法取消' }
+  if (t.publisherId !== s.user.openid) return { code: 1, message: '只有发布者可以取消' }
+  s.user.balance += t.rewardPoint
+  s.user.frozen -= t.rewardPoint
+  t.status = 'CANCELLED'
+  pushFlow('UNFREEZE', t.rewardPoint, s.user.balance, taskNo, 'cancel:' + taskNo)
+  save()
+  return { code: 0, data: t }
+}
+
+function listFlows() { return ensure().flows }
+
+/** 对账：Σ流水 = 余额 + 冻结（演示用） */
+function reconcile() {
+  const s = ensure()
+  const sum = s.flows.reduce((a, f) => a + f.delta, 0)
+  const expectBalance = (s.initialBalance || 0) + sum
+  const inFlight = s.tasks
+    .filter(t => t.status === 'ACCEPTED' && t.publisherId === s.user.openid)
+    .reduce((a, t) => a + t.rewardPoint, 0)
+  return {
+    flowsSum: sum,
+    balance: s.user.balance,
+    expectBalance,
+    frozen: s.user.frozen,
+    inFlight,
+    ok: expectBalance === s.user.balance && inFlight === s.user.frozen
+  }
+}
+
+function reset() {
+  state = null
+  wx.removeStorageSync(KEY)
+  init()
+}
+
+module.exports = {
+  init, currentUser, listTasks, myPublished, myAccepted, findTask,
+  createTask, acceptTask, confirmTask, cancelTask, listFlows, reconcile, reset
+}

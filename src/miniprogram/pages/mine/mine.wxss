@@ -1,0 +1,20 @@
+.hero {
+  background: #4F46E5;
+  color: #FFFFFF;
+  padding: 48rpx 40rpx 40rpx;
+}
+.muted-light { color: #E0E7FF; font-size: 26rpx; }
+.balance { font-size: 84rpx; font-weight: 600; line-height: 1.2; margin-top: 8rpx; }
+.unit { font-size: 28rpx; margin-left: 10rpx; }
+.sub { margin-top: 8rpx; color: #E0E7FF; font-size: 26rpx; }
+.flow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #F1F5F9;
+}
+.flow:last-child { border-bottom: none; }
+.block { display: block; margin-top: 6rpx; }
+.in { color: #059669; font-weight: 600; font-size: 30rpx; }
+.out { color: #E11D48; font-weight: 600; font-size: 30rpx; }

@@ -1,0 +1,18 @@
+{
+  "description": "SE2026-G22 校园互助平台（快递代取与二手教材交易）",
+  "miniprogramRoot": "miniprogram/",
+  "cloudfunctionRoot": "cloudfunctions/",
+  "projectname": "SE2026-G22-campus-mutual-aid",
+  "appid": "touristappid",
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "nodeModules": false
+  },
+  "compileType": "miniprogram",
+  "libVersion": "3.5.0",
+  "condition": {}
+}

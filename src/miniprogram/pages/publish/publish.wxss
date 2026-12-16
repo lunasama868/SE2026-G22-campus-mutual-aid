@@ -1,0 +1,18 @@
+.field {
+  display: flex;
+  align-items: center;
+  padding: 22rpx 0;
+  border-bottom: 1rpx solid #F1F5F9;
+}
+.field:last-child { border-bottom: none; }
+.label { width: 190rpx; color: #334155; }
+.input { flex: 1; }
+.picker { flex: 1; color: #0F172A; }
+.tip {
+  margin: 16rpx 24rpx 0;
+  padding: 16rpx 20rpx;
+  background: #FFF1F2;
+  color: #E11D48;
+  border-radius: 12rpx;
+  font-size: 24rpx;
+}
