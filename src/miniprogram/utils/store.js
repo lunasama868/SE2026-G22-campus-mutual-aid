@@ -10,9 +10,7 @@ const DEFAULT_USER = {
   nickname: '罗嘉昊',
   creditScore: 72,
   balance: 120,
-  frozen: 0,
-  certified: false,
-  studentNo: ''
+  frozen: 0
 }
 
 function seedTasks() {
@@ -68,19 +66,6 @@ function ensure() {
 
 function currentUser() { return ensure().user }
 
-/** 实名认证：提交学号即通过（演示环境，实际由管理员审核） */
-function certify(studentNo) {
-  const s = ensure()
-  const no = String(studentNo || '').trim()
-  if (!/^\d{6,14}$/.test(no)) return { code: 1, message: '学号应为 6–14 位数字' }
-  s.user.studentNo = no
-  s.user.certified = true
-  save()
-  return { code: 0, data: { studentNo: no } }
-}
-
-function isCertified() { return !!ensure().user.certified }
-
 function listTasks() {
   const now = Date.now()
   return ensure().tasks.filter(t => t.status === 'PENDING' && t.deadline > now)
@@ -118,7 +103,6 @@ function createTask(form, idemKey) {
   if (idemKey && s.flows.some(f => f.idemKey === idemKey)) {
     return { code: 1, message: '重复请求' }
   }
-  if (!s.user.certified) return { code: 1, message: '请先完成实名认证' }
   const reward = Number(form.rewardPoint)
   if (!reward || reward <= 0) return { code: 1, message: '酬劳积分必须大于 0' }
   if (s.user.balance < reward) return { code: 1, message: '积分不足，还差 ' + (reward - s.user.balance) + ' 分' }
@@ -143,7 +127,6 @@ function createTask(form, idemKey) {
 function acceptTask(taskNo) {
   const s = ensure()
   const t = findTask(taskNo)
-  if (!s.user.certified) return { code: 1, message: '请先完成实名认证' }
   if (!t) return { code: 1, message: '任务不存在' }
   if (t.status !== 'PENDING') return { code: 1, message: '手慢了，该任务已被接单' }
   if (t.publisherId === s.user.openid) return { code: 1, message: '不能接自己发布的任务' }
@@ -228,6 +211,5 @@ function reset() {
 
 module.exports = {
   init, currentUser, listTasks, myPublished, myAccepted, findTask,
-  createTask, acceptTask, confirmTask, cancelTask, listFlows, reconcile, reset,
-  certify, isCertified
+  createTask, acceptTask, confirmTask, cancelTask, listFlows, reconcile, reset
 }
