@@ -4,7 +4,8 @@
     "pages/publish/publish",
     "pages/detail/detail",
     "pages/orders/orders",
-    "pages/mine/mine"
+    "pages/mine/mine",
+    "pages/auth/auth"
   ],
   "window": {
     "navigationBarTitleText": "校园互助",

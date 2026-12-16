@@ -1,0 +1,18 @@
+<view class="card">
+  <view class="hint">完成实名认证后才能发布或接取代取任务。演示环境提交学号即通过。</view>
+  <view class="field">
+    <text class="label">学号</text>
+    <input class="input" placeholder="请输入学号" type="number" value="{{studentNo}}"
+           bindinput="onInput" />
+  </view>
+</view>
+
+<view class="card" wx:if="{{certified}}">
+  <view class="row-between">
+    <text class="bold">认证状态</text>
+    <text class="chip chip-done">已认证</text>
+  </view>
+  <view class="muted mt12">学号：{{studentNo}}</view>
+</view>
+
+<view class="btn-primary" wx:if="{{!certified}}" bindtap="submit">提交认证</view>
