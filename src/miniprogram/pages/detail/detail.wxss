@@ -6,6 +6,13 @@
 }
 .line:last-child { border-bottom: none; }
 .reward { color: #4F46E5; font-weight: 600; font-size: 34rpx; }
+.btn-ghost {
+  text-align: center;
+  color: #64748B;
+  font-size: 26rpx;
+  padding: 20rpx 0;
+  margin: 0 24rpx;
+}
 .state {
   text-align: center;
   color: #059669;
