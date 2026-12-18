@@ -1,7 +1,7 @@
 const store = require('../../utils/store')
 
 Page({
-  data: { list: [], sort: 'default' },
+  data: { list: [] },
 
   onShow() {
     this.refresh()
@@ -12,16 +12,9 @@ Page({
     wx.stopPullDownRefresh()
   },
 
-  onSort(e) {
-    this.setData({ sort: e.currentTarget.dataset.sort }, () => this.refresh())
-  },
-
   refresh() {
     const now = Date.now()
-    let arr = store.listTasks().slice()
-    if (this.data.sort === 'reward') arr.sort((a, b) => b.rewardPoint - a.rewardPoint)
-    if (this.data.sort === 'time') arr.sort((a, b) => a.deadline - b.deadline)
-    const list = arr.map(t => ({
+    const list = store.listTasks().map(t => ({
       ...t,
       leftText: this.leftText(t.deadline - now)
     }))

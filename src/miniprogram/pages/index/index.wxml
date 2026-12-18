@@ -3,12 +3,6 @@
   <text class="muted">共 {{list.length}} 条</text>
 </view>
 
-<view class="sort-row">
-  <view class="sort-item {{sort === 'default' ? 'on' : ''}}" bindtap="onSort" data-sort="default">综合</view>
-  <view class="sort-item {{sort === 'reward' ? 'on' : ''}}" bindtap="onSort" data-sort="reward">积分高</view>
-  <view class="sort-item {{sort === 'time' ? 'on' : ''}}" bindtap="onSort" data-sort="time">最快截止</view>
-</view>
-
 <view class="empty" wx:if="{{list.length === 0}}">暂时没有待接任务，去发一个吧</view>
 
 <view class="card" wx:for="{{list}}" wx:key="taskNo" bindtap="goDetail" data-no="{{item.taskNo}}">
