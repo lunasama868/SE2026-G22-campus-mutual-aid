@@ -8,13 +8,6 @@
 </view>
 
 <view class="card">
-  <view class="row-between" bindtap="goAuth">
-    <text class="bold">实名认证</text>
-    <text class="chip {{certified ? 'chip-done' : 'chip-open'}}">{{certified ? '已认证' : '去认证'}}</text>
-  </view>
-</view>
-
-<view class="card">
   <view class="row-between">
     <text class="bold">积分流水</text>
     <text class="muted" bindtap="reconcile">对账校验</text>
