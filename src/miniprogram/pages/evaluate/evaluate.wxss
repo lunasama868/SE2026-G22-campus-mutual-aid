@@ -1,0 +1,6 @@
+.title { font-size: 30rpx; font-weight: 600; margin-bottom: 24rpx; }
+.stars { text-align: center; padding: 20rpx 0 8rpx; }
+.star { font-size: 64rpx; color: #CBD5E1; margin: 0 10rpx; }
+.star.on { color: #F59E0B; }
+.score { text-align: center; color: #64748B; font-size: 26rpx; margin-bottom: 16rpx; }
+.ta { width: 100%; min-height: 140rpx; background: #F8FAFC; border-radius: 12rpx; padding: 20rpx; }

@@ -1,0 +1,12 @@
+<view class="card">
+  <view class="title">请为本次代取打分</view>
+  <view class="stars">
+    <text class="star {{item <= stars ? 'on' : ''}}" wx:for="{{[1,2,3,4,5]}}" wx:key="*this"
+          bindtap="onStar" data-n="{{item}}">★</text>
+  </view>
+  <view class="score">{{stars}} 星</view>
+  <textarea class="ta" placeholder="说点什么（可选）" maxlength="100" value="{{content}}"
+            bindinput="onContent" />
+</view>
+
+<view class="btn-primary" bindtap="submit">提交评价</view>

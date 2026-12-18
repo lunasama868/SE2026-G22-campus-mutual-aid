@@ -5,7 +5,10 @@
     "pages/detail/detail",
     "pages/orders/orders",
     "pages/mine/mine",
-    "pages/auth/auth"
+    "pages/auth/auth",
+    "pages/evaluate/evaluate",
+    "pages/notices/notices",
+    "pages/appeal/appeal"
   ],
   "window": {
     "navigationBarTitleText": "校园互助",

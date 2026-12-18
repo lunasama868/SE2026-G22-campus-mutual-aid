@@ -1,0 +1,23 @@
+<view class="card" wx:if="{{task}}">
+  <view class="row-between">
+    <text class="bold">{{task.pickupPoint}}</text>
+    <text class="muted">{{task.rewardPoint}} 积分</text>
+  </view>
+  <view class="muted mt12">订单完成后 48 小时内可发起申诉，请填写具体理由</view>
+  <textarea class="ta" placeholder="例如：包裹破损、未送到指定楼栋、凭证与实物不符"
+            maxlength="200" value="{{reason}}" bindinput="onReason" />
+</view>
+
+<view class="card">
+  <view class="bold">我的申诉记录</view>
+  <view class="empty" wx:if="{{list.length === 0}}">暂无申诉</view>
+  <view class="rec" wx:for="{{list}}" wx:key="appealNo">
+    <view class="row-between">
+      <text>{{item.reason}}</text>
+      <text class="chip">{{item.statusText}}</text>
+    </view>
+    <text class="muted">{{item.timeText}}</text>
+  </view>
+</view>
+
+<view class="btn-primary" bindtap="submit">提交申诉</view>

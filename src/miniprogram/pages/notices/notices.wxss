@@ -1,0 +1,6 @@
+.top { display: flex; justify-content: space-between; align-items: center; padding: 24rpx 24rpx 8rpx; }
+.link { color: #4F46E5; font-size: 26rpx; }
+.content { margin-top: 12rpx; line-height: 1.6; }
+.card { position: relative; }
+.read { opacity: .6; }
+.dot { position: absolute; top: 26rpx; right: 26rpx; width: 16rpx; height: 16rpx; border-radius: 50%; background: #E11D48; }

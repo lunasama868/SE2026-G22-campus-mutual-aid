@@ -1,0 +1,5 @@
+.ta { width: 100%; min-height: 160rpx; background: #F8FAFC; border-radius: 12rpx; padding: 20rpx; margin-top: 20rpx; }
+.rec { padding: 20rpx 0; border-bottom: 1rpx solid #F1F5F9; }
+.rec:last-child { border-bottom: none; }
+.mt12 { margin-top: 12rpx; }
+.chip { background: #FFF7ED; color: #D97706; padding: 4rpx 14rpx; border-radius: 999rpx; font-size: 22rpx; }
