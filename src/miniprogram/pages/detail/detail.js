@@ -1,7 +1,7 @@
 const store = require('../../utils/store')
 
 Page({
-  data: { task: null, leftText: '' },
+  data: { task: null, leftText: '', isRunner: false, evaluated: false },
 
   onLoad(q) {
     this.taskNo = q.taskNo
@@ -19,7 +19,36 @@ Page({
       const ms = task.deadline - Date.now()
       leftText = ms > 0 ? Math.floor(ms / 3600000) + ' 小时' : '已过期'
     }
-    this.setData({ task, leftText, isRunner: !!(task && task.runnerId === me) })
+    const evaluated = store.listEvals(this.taskNo).some(e => e.fromId === me)
+    this.setData({ task, leftText, isRunner: !!(task && task.runnerId === me), evaluated })
+  },
+
+  chooseProof() {
+    wx.chooseImage({
+      count: 1,
+      success: (res) => {
+        const url = res.tempFilePaths[0]
+        const r = store.uploadProof(this.taskNo, url)
+        if (r.code !== 0) return wx.showToast({ title: r.message, icon: 'none' })
+        wx.showToast({ title: '凭证已上传', icon: 'success' })
+        this.refresh()
+      }
+    })
+  },
+
+  deliver() {
+    const r = store.deliverTask(this.taskNo)
+    if (r.code !== 0) return wx.showToast({ title: r.message, icon: 'none' })
+    wx.showToast({ title: '已送达', icon: 'success' })
+    this.refresh()
+  },
+
+  goAppeal() {
+    wx.navigateTo({ url: '/pages/appeal/appeal?taskNo=' + this.taskNo })
+  },
+
+  goEvaluate() {
+    wx.navigateTo({ url: '/pages/evaluate/evaluate?taskNo=' + this.taskNo })
   },
 
   accept() {
