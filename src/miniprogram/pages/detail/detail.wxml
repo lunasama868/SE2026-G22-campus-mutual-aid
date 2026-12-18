@@ -7,22 +7,14 @@
   <view class="line"><text class="muted">送达</text><text>{{task.dorm}}</text></view>
   <view class="line"><text class="muted">件数</text><text>{{task.count}} 件</text></view>
   <view class="line"><text class="muted">发布者</text><text>{{task.publisherName}}</text></view>
-  <view class="line" wx:if="{{showLeft}}"><text class="muted">剩余</text><text>{{leftText}}</text></view>
+  <view class="line"><text class="muted">剩余</text><text>{{leftText}}</text></view>
 </view>
 
 <view class="btn-primary" wx:if="{{task && task.status === 'PENDING'}}" bindtap="accept">接单</view>
 
-<view class="btn-primary" wx:if="{{isRunner && task && task.status === 'ACCEPTED'}}" bindtap="chooseProof">上传取件凭证</view>
-
-<view class="btn-primary" wx:if="{{isRunner && task && task.status === 'PICKING'}}" bindtap="deliver">我已送达</view>
-
-<view class="btn-primary" wx:if="{{isRunner && task && task.status === 'CONFIRMING'}}" bindtap="confirm">{{isRunner ? '模拟对方确认（积分到账）' : '确认收货（划转积分）'}}</view>
+<view class="btn-primary" wx:if="{{task && task.status === 'ACCEPTED' }}" bindtap="confirm">{{isRunner ? '模拟对方确认（积分到账）' : '确认收货（划转积分）'}}</view>
 
 <view class="btn-primary" wx:if="{{task && task.status === 'PENDING'}}" bindtap="cancel">取消任务（解冻积分）</view>
 
-<view class="btn-primary" wx:if="{{task && task.status === 'DONE' && !evaluated}}" bindtap="goEvaluate">去评价</view>
-
-<view class="btn-ghost" wx:if="{{task && task.status === 'DONE'}}" bindtap="goAppeal">订单有问题？去申诉</view>
-
-<view class="state" wx:if="{{task && task.status === 'DONE'}}">{{evaluated ? '已评价' : '订单已完成'}}</view>
+<view class="state" wx:if="{{task && task.status === 'DONE'}}">订单已完成</view>
 <view class="state" wx:if="{{task && task.status === 'CANCELLED'}}">任务已取消</view>
