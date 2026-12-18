@@ -3,8 +3,6 @@ const store = require('../../utils/store')
 const STATUS = {
   PENDING: '待接单',
   ACCEPTED: '已接单',
-  PICKING: '取件中',
-  CONFIRMING: '待确认',
   DONE: '已完成',
   CANCELLED: '已取消'
 }
