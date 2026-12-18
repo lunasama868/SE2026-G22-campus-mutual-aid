@@ -17,4 +17,5 @@
 .flow:last-child { border-bottom: none; }
 .block { display: block; margin-top: 6rpx; }
 .in { color: #059669; font-weight: 600; font-size: 30rpx; }
+.badge { color: #E11D48; font-size: 24rpx; font-weight: 600; margin-right: 12rpx; }
 .out { color: #E11D48; font-weight: 600; font-size: 30rpx; }
