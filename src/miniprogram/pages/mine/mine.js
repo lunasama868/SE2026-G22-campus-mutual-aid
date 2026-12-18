@@ -3,7 +3,7 @@ const store = require('../../utils/store')
 const TYPES = { FREEZE: '发布任务（冻结）', UNFREEZE: '解冻', EARN: '获得', SPEND: '消耗', TRANSFER: '支付给跑腿方' }
 
 Page({
-  data: { user: {}, flows: [] },
+  data: { user: {}, flows: [], certified: false },
 
   onShow() { this.refresh() },
 
@@ -13,7 +13,11 @@ Page({
       typeText: TYPES[f.type] || f.type,
       timeText: new Date(f.createdAt).toLocaleString()
     }))
-    this.setData({ user: store.currentUser(), flows })
+    this.setData({ user: store.currentUser(), flows, certified: store.isCertified() })
+  },
+
+  goAuth() {
+    wx.navigateTo({ url: '/pages/auth/auth' })
   },
 
   reconcile() {
