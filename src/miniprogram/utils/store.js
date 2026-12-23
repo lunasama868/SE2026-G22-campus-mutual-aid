@@ -9,10 +9,8 @@ const DEFAULT_USER = {
   openid: 'demo-openid',
   nickname: '罗嘉昊',
   creditScore: 72,
-  balance: 10,
-  frozen: 0,
-  certified: false,
-  studentNo: ''
+  balance: 120,
+  frozen: 0
 }
 
 function seedTasks() {
@@ -22,9 +20,20 @@ function seedTasks() {
       taskNo: 'T1001', type: 'express', publisherId: 'u2', publisherName: '王同学',
       pickupPoint: '菜鸟驿站 3 号柜', code: '8-2-1234', count: 1,
       dorm: '4 号楼', rewardPoint: 10, status: 'PENDING',
-      deadline: now + 4 * 3600 * 1000, seed: true, hours: 4
+      deadline: now + 4 * 3600 * 1000
     },
-
+    {
+      taskNo: 'T1002', type: 'express', publisherId: 'u3', publisherName: '李同学',
+      pickupPoint: '东门快递柜', code: 'A-0912', count: 2,
+      dorm: '7 号楼', rewardPoint: 16, status: 'PENDING',
+      deadline: now + 8 * 3600 * 1000
+    },
+    {
+      taskNo: 'T1003', type: 'express', publisherId: 'u4', publisherName: '陈同学',
+      pickupPoint: '菜鸟驿站 1 号柜', code: '3-7-5821', count: 1,
+      dorm: '2 号楼', rewardPoint: 8, status: 'PENDING',
+      deadline: now - 3600 * 1000
+    }
   ]
 }
 
@@ -33,7 +42,7 @@ let state = null
 function load() {
   const raw = wx.getStorageSync(KEY)
   if (raw && raw.user) return raw
-  return { user: JSON.parse(JSON.stringify(DEFAULT_USER)), tasks: seedTasks(), flows: [], notices: [], appeals: [], initialBalance: DEFAULT_USER.balance }
+  return { user: JSON.parse(JSON.stringify(DEFAULT_USER)), tasks: seedTasks(), flows: [], initialBalance: DEFAULT_USER.balance }
 }
 
 function save() {
@@ -43,20 +52,11 @@ function save() {
 function init(force) {
   state = force ? null : load()
   if (!state) state = load()
+  save()
   if (!state.tasks.length) {
     state.tasks = seedTasks()
+    save()
   }
-  // 演示任务：过期后自动续期，避免集市变空（hours=0 的是故意保留的过期样本）
-  let renewed = false
-  const now = Date.now()
-  state.tasks.forEach(t => {
-    if (t.seed && t.hours > 0 && t.status === 'PENDING' && t.deadline <= now) {
-      t.deadline = now + t.hours * 3600 * 1000
-      renewed = true
-    }
-  })
-  if (renewed) console.log('[store] 演示任务已续期')
-  save()
 }
 
 function ensure() {
@@ -65,30 +65,6 @@ function ensure() {
 }
 
 function currentUser() { return ensure().user }
-
-/** 修改昵称 */
-function updateNickname(name) {
-  const s = ensure()
-  const n = String(name || '').trim()
-  if (!n) return { code: 1, message: '昵称不能为空' }
-  if (n.length > 12) return { code: 1, message: '昵称不超过 12 个字' }
-  s.user.nickname = n
-  save()
-  return { code: 0 }
-}
-
-/** 实名认证：提交学号即通过（演示环境，实际由管理员审核） */
-function certify(studentNo) {
-  const s = ensure()
-  const no = String(studentNo || '').trim()
-  if (!/^\d{6,14}$/.test(no)) return { code: 1, message: '学号应为 6–14 位数字' }
-  s.user.studentNo = no
-  s.user.certified = true
-  save()
-  return { code: 0, data: { studentNo: no } }
-}
-
-function isCertified() { return !!ensure().user.certified }
 
 function listTasks() {
   const now = Date.now()
@@ -127,7 +103,6 @@ function createTask(form, idemKey) {
   if (idemKey && s.flows.some(f => f.idemKey === idemKey)) {
     return { code: 1, message: '重复请求' }
   }
-  if (!s.user.certified) return { code: 1, message: '请先完成实名认证' }
   const reward = Number(form.rewardPoint)
   if (!reward || reward <= 0) return { code: 1, message: '酬劳积分必须大于 0' }
   if (s.user.balance < reward) return { code: 1, message: '积分不足，还差 ' + (reward - s.user.balance) + ' 分' }
@@ -148,168 +123,15 @@ function createTask(form, idemKey) {
   return { code: 0, data: task }
 }
 
-/** 上传取件凭证（跑腿方） */
-function uploadProof(taskNo, url) {
-  const s = ensure()
-  const t = findTask(taskNo)
-  if (!t) return { code: 1, message: '任务不存在' }
-  if (t.runnerId !== s.user.openid) return { code: 1, message: '只有跑腿方可以上传凭证' }
-  if (t.status !== 'ACCEPTED') return { code: 1, message: '当前状态不可上传凭证' }
-  if (!url) return { code: 1, message: '请先选择图片' }
-  t.proofUrl = url
-  t.status = 'PICKING'
-  save()
-  return { code: 0, data: t }
-}
-
-/** 送达（跑腿方） */
-function deliverTask(taskNo) {
-  const s = ensure()
-  const t = findTask(taskNo)
-  if (!t) return { code: 1, message: '任务不存在' }
-  if (t.runnerId !== s.user.openid) return { code: 1, message: '只有跑腿方可以送达' }
-  if (t.status !== 'PICKING') return { code: 1, message: '请先上传取件凭证' }
-  t.status = 'CONFIRMING'
-  t.deliveredAt = Date.now()
-  notify('order', '已送达', '等待需求方确认收货', taskNo)
-  save()
-  return { code: 0, data: t }
-}
-
-/** 评价（订单完成后，双方互评） */
-function evaluateTask(taskNo, stars, content) {
-  const s = ensure()
-  const t = findTask(taskNo)
-  if (!t) return { code: 1, message: '任务不存在' }
-  if (t.status !== 'DONE') return { code: 1, message: '订单完成后才能评价' }
-  const me = s.user.openid
-  if (t.publisherId !== me && t.runnerId !== me) return { code: 1, message: '只有订单双方可以评价' }
-  if (!stars || stars < 1 || stars > 5) return { code: 1, message: '请选择 1–5 星' }
-
-  const targetId = (t.publisherId === me) ? t.runnerId : t.publisherId
-  const dup = (s.evals || []).some(e => e.taskNo === taskNo && e.fromId === me)
-  if (dup) return { code: 1, message: '你已经评价过了' }
-
-  s.evals = s.evals || []
-  s.evals.push({
-    evalNo: 'E' + Date.now(),
-    taskNo,
-    fromId: me,
-    toId: targetId,
-    stars: Number(stars),
-    content: String(content || ''),
-    createdAt: Date.now()
-  })
-  calcCredit()
-  save()
-  return { code: 0 }
-}
-
-/** 信用分：60 + 完成单数×2（上限 +25） − 违约×5 − 扣星×3，截断 0~100 */
-function calcCredit() {
-  const s = ensure()
-  const done = s.tasks.filter(t => t.runnerId === s.user.openid && t.status === 'DONE').length
-  const breach = s.tasks.filter(t => t.runnerId === s.user.openid && t.status === 'CANCELLED').length
-  const evals = (s.evals || []).filter(e => e.toId === s.user.openid)
-  const loss = evals.length
-    ? 5 - evals.reduce((a, e) => a + e.stars, 0) / evals.length
-    : 0
-  let score = 60 + Math.min(done * 2, 25) - breach * 5 - loss * 3
-  score = Math.max(0, Math.min(100, Math.round(score)))
-  s.user.creditScore = score
-  return score
-}
-
-function listEvals(taskNo) {
-  return (ensure().evals || []).filter(e => !taskNo || e.taskNo === taskNo)
-}
-
-/** 站内消息 */
-function notify(type, title, content, taskNo) {
-  const s = ensure()
-  s.notices = s.notices || []
-  s.notices.unshift({
-    noticeNo: 'N' + Date.now() + Math.floor(Math.random() * 90 + 10),
-    type, title, content, taskNo: taskNo || '',
-    read: false, createdAt: Date.now()
-  })
-  if (s.notices.length > 50) s.notices.length = 50
-  save()
-}
-
-function listNotices() { return ensure().notices || [] }
-
-function markAllRead() {
-  const s = ensure()
-  ;(s.notices || []).forEach(n => { n.read = true })
-  save()
-}
-
-function unreadCount() { return (ensure().notices || []).filter(n => !n.read).length }
-
-/** 发起申诉：订单完成后 48 小时内、订单双方可发起 */
-function createAppeal(taskNo, reason) {
-  const s = ensure()
-  const t = findTask(taskNo)
-  if (!t) return { code: 1, message: '任务不存在' }
-  if (t.status !== 'DONE') return { code: 1, message: '订单完成后才能申诉' }
-  const me = s.user.openid
-  if (t.publisherId !== me && t.runnerId !== me) return { code: 1, message: '只有订单双方可以申诉' }
-  const HOUR = 3600 * 1000
-  if (Date.now() - (t.finishedAt || 0) > 48 * HOUR) return { code: 1, message: '已超过 48 小时申诉期' }
-  if (!String(reason || '').trim()) return { code: 1, message: '请填写申诉理由' }
-
-  s.appeals = s.appeals || []
-  const dup = s.appeals.some(a => a.taskNo === taskNo && a.fromId === me)
-  if (dup) return { code: 1, message: '你已就该订单申诉过' }
-
-  s.appeals.push({
-    appealNo: 'A' + Date.now(), taskNo,
-    fromId: me, reason: String(reason).trim(),
-    status: 'PENDING', createdAt: Date.now()
-  })
-  notify('appeal', '申诉已受理', '我们将在 24 小时内处理你的申诉', taskNo)
-  save()
-  return { code: 0 }
-}
-
-function listAppeals() { return ensure().appeals || [] }
-
-/** 超时自动确认：送达后 24 小时未确认的订单自动完成 */
-function autoConfirmOverdue(hours) {
-  const s = ensure()
-  const HOUR = 3600 * 1000
-  const limit = (hours || 24) * HOUR
-  const now = Date.now()
-  let n = 0
-  s.tasks.forEach(t => {
-    if (t.status === 'CONFIRMING' && t.deliveredAt && now - t.deliveredAt > limit) {
-      t.status = 'DONE'
-      t.finishedAt = now
-      t.autoConfirmed = true
-      if (t.runnerId === s.user.openid) {
-        s.user.balance += t.rewardPoint
-        pushFlow('EARN', t.rewardPoint, s.user.balance, t.taskNo, 'auto:' + t.taskNo)
-      }
-      notify('order', '订单已自动确认', '24 小时未确认，系统已自动完成并划转积分', t.taskNo)
-      n++
-    }
-  })
-  if (n) save()
-  return n
-}
-
 /** 接单 */
 function acceptTask(taskNo) {
   const s = ensure()
   const t = findTask(taskNo)
-  if (!s.user.certified) return { code: 1, message: '请先完成实名认证' }
   if (!t) return { code: 1, message: '任务不存在' }
   if (t.status !== 'PENDING') return { code: 1, message: '手慢了，该任务已被接单' }
   if (t.publisherId === s.user.openid) return { code: 1, message: '不能接自己发布的任务' }
   if (t.deadline <= Date.now()) return { code: 1, message: '任务已过期' }
   t.status = 'ACCEPTED'
-  notify('task', '接单成功', '你已接下该任务，请尽快取件', taskNo)
   t.runnerId = s.user.openid
   t.runnerName = s.user.nickname
   t.acceptedAt = Date.now()
@@ -322,7 +144,7 @@ function confirmTask(taskNo) {
   const s = ensure()
   const t = findTask(taskNo)
   if (!t) return { code: 1, message: '任务不存在' }
-  if (t.status !== 'CONFIRMING') return { code: 1, message: '当前状态不可确认' }
+  if (t.status !== 'ACCEPTED') return { code: 1, message: '当前状态不可确认' }
   const me = s.user.openid
   const isPublisher = t.publisherId === me
   const isRunner = t.runnerId === me
@@ -333,14 +155,12 @@ function confirmTask(taskNo) {
     t.status = 'DONE'
     t.finishedAt = Date.now()
     pushFlow('TRANSFER', 0, s.user.balance, taskNo, 'done:' + taskNo)
-    notify('order', '订单已完成', '积分已划转给跑腿方', taskNo)
   } else if (isRunner) {
     // 我是跑腿方：演示环境下模拟「发布者已确认」，积分入账
     s.user.balance += t.rewardPoint
     t.status = 'DONE'
     t.finishedAt = Date.now()
     pushFlow('EARN', t.rewardPoint, s.user.balance, taskNo, 'earn:' + taskNo)
-    notify('order', '积分到账', '订单已完成，积分已入账', taskNo)
   } else {
     return { code: 1, message: '只有订单双方可以确认' }
   }
@@ -391,8 +211,5 @@ function reset() {
 
 module.exports = {
   init, currentUser, listTasks, myPublished, myAccepted, findTask,
-  createTask, acceptTask, confirmTask, cancelTask, listFlows, reconcile, reset,
-  certify, isCertified, updateNickname,
-  uploadProof, deliverTask, evaluateTask, calcCredit, listEvals,
-  notify, listNotices, markAllRead, unreadCount, createAppeal, listAppeals, autoConfirmOverdue
+  createTask, acceptTask, confirmTask, cancelTask, listFlows, reconcile, reset
 }

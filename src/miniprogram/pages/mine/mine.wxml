@@ -8,44 +8,6 @@
 </view>
 
 <view class="card">
-  <view class="row-between" bindtap="goProfile">
-    <text class="bold">个人资料</text>
-    <text class="muted">{{user.nickname}} ›</text>
-  </view>
-</view>
-
-<view class="card">
-  <view class="row-between" bindtap="goNotices">
-    <text class="bold">消息中心</text>
-    <view class="row">
-      <text class="badge" wx:if="{{unread > 0}}">{{unread}} 条未读</text>
-      <text class="muted">查看 ›</text>
-    </view>
-  </view>
-</view>
-
-<view class="card">
-  <view class="row-between" bindtap="goAuth">
-    <text class="bold">实名认证</text>
-    <text class="chip {{certified ? 'chip-done' : 'chip-open'}}">{{certified ? '已认证' : '去认证'}}</text>
-  </view>
-</view>
-
-<view class="card">
-  <view class="row-between" bindtap="goPoints">
-    <text class="bold">积分明细</text>
-    <text class="muted">全部流水 ›</text>
-  </view>
-</view>
-
-<view class="card">
-  <view class="row-between" bindtap="goAbout">
-    <text class="bold">关于与帮助</text>
-    <text class="muted">常见问题 ›</text>
-  </view>
-</view>
-
-<view class="card">
   <view class="row-between">
     <text class="bold">积分流水</text>
     <text class="muted" bindtap="reconcile">对账校验</text>

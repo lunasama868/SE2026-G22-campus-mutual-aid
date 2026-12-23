@@ -1,5 +1,5 @@
 {
-  "description": "SE2026-G22 校园互助平台（快递代取积分互助）",
+  "description": "SE2026-G22 校园互助平台（快递代取与二手教材交易）",
   "miniprogramRoot": "miniprogram/",
   "cloudfunctionRoot": "cloudfunctions/",
   "projectname": "SE2026-G22-campus-mutual-aid",
