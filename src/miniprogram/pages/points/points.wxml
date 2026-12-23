@@ -1,0 +1,23 @@
+<view class="hero">
+  <view class="big">{{user.balance}}<text class="unit">可用积分</text></view>
+  <view class="row-between sub">
+    <text>冻结 {{user.frozen}}</text>
+    <text bindtap="reconcile">对账校验</text>
+  </view>
+</view>
+
+<view class="tabs">
+  <view class="tab {{filter === 'all' ? 'on' : ''}}" bindtap="onFilter" data-f="all">全部</view>
+  <view class="tab {{filter === 'in' ? 'on' : ''}}" bindtap="onFilter" data-f="in">收入</view>
+  <view class="tab {{filter === 'out' ? 'on' : ''}}" bindtap="onFilter" data-f="out">支出</view>
+</view>
+
+<view class="empty" wx:if="{{list.length === 0}}">暂无流水</view>
+
+<view class="card row-between" wx:for="{{list}}" wx:key="flowNo">
+  <view>
+    <view class="bold">{{item.typeText}}</view>
+    <view class="muted">{{item.timeText}}　余额 {{item.balanceAfter}}</view>
+  </view>
+  <text class="{{item.delta > 0 ? 'in' : 'out'}}">{{item.delta > 0 ? '+' : ''}}{{item.delta}}</text>
+</view>

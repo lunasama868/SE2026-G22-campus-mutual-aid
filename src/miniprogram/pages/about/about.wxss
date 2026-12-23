@@ -1,0 +1,5 @@
+.title { margin-bottom: 16rpx; }
+.qa { padding: 18rpx 0; border-bottom: 1rpx solid #F1F5F9; }
+.qa:last-child { border-bottom: none; }
+.q { font-weight: 600; margin-bottom: 8rpx; }
+.a { color: #64748B; font-size: 25rpx; line-height: 1.6; }

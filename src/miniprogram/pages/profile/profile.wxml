@@ -1,0 +1,16 @@
+<view class="hero">
+  <view class="avatar">{{avatarText}}</view>
+  <view class="name">{{user.nickname}}</view>
+  <view class="sub">信用分 {{user.creditScore}}　·　{{certified ? '已认证' : '未认证'}}</view>
+  <view class="sub">学号 {{user.studentNo || '未填写'}}</view>
+</view>
+
+<view class="card">
+  <view class="field">
+    <text class="label">昵称</text>
+    <input class="input" value="{{nickname}}" maxlength="12" bindinput="onInput"
+           placeholder="最多 12 个字" />
+  </view>
+</view>
+
+<view class="btn-primary" bindtap="save">保存昵称</view>

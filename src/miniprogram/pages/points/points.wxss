@@ -1,0 +1,9 @@
+.hero { background: #4F46E5; color: #fff; padding: 44rpx 40rpx 34rpx; }
+.big { font-size: 80rpx; font-weight: 600; }
+.unit { font-size: 26rpx; margin-left: 12rpx; }
+.sub { color: #E0E7FF; font-size: 26rpx; }
+.tabs { display: flex; background: #fff; border-bottom: 1rpx solid #E2E8F0; }
+.tab { flex: 1; text-align: center; padding: 24rpx 0; color: #64748B; }
+.tab.on { color: #4F46E5; font-weight: 600; border-bottom: 4rpx solid #4F46E5; }
+.in { color: #059669; font-weight: 600; font-size: 32rpx; }
+.out { color: #E11D48; font-weight: 600; font-size: 32rpx; }

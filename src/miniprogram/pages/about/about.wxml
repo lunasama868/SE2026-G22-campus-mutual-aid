@@ -1,0 +1,18 @@
+<view class="card">
+  <view class="bold">校园互助平台</view>
+  <view class="muted">版本 V1.11 · 微信小程序</view>
+  <view class="muted">面向在校学生的快递代取互助小程序。全程不接入支付，积分不可提现，仅用于校内互助。</view>
+</view>
+
+<view class="card">
+  <view class="bold title">常见问题</view>
+  <view class="qa" wx:for="{{faq}}" wx:key="q">
+    <view class="q">{{item.q}}</view>
+    <view class="a">{{item.a}}</view>
+  </view>
+</view>
+
+<view class="card">
+  <view class="bold">演示提示</view>
+  <view class="muted">如数据异常，可在「我的」点「重置演示数据」恢复初始状态。</view>
+</view>

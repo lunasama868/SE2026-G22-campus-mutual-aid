@@ -16,6 +16,10 @@ Page({
     this.setData({ user: store.currentUser(), flows, certified: store.isCertified(), unread: store.unreadCount() })
   },
 
+  goProfile() { wx.navigateTo({ url: '/pages/profile/profile' }) },
+  goPoints() { wx.navigateTo({ url: '/pages/points/points' }) },
+  goAbout() { wx.navigateTo({ url: '/pages/about/about' }) },
+
   goNotices() {
     wx.navigateTo({ url: '/pages/notices/notices' })
   },

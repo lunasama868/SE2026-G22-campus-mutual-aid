@@ -1,0 +1,8 @@
+.hero { background: #4F46E5; color: #fff; text-align: center; padding: 48rpx 0 40rpx; }
+.avatar { width: 140rpx; height: 140rpx; line-height: 140rpx; border-radius: 50%; background: #E0E7FF;
+          color: #4F46E5; font-size: 56rpx; font-weight: 700; margin: 0 auto 20rpx; }
+.name { font-size: 36rpx; font-weight: 600; }
+.sub { color: #E0E7FF; font-size: 26rpx; margin-top: 8rpx; }
+.field { display: flex; align-items: center; padding: 22rpx 0; }
+.label { width: 120rpx; color: #334155; }
+.input { flex: 1; }

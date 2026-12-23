@@ -9,7 +9,7 @@ const DEFAULT_USER = {
   openid: 'demo-openid',
   nickname: '罗嘉昊',
   creditScore: 72,
-  balance: 120,
+  balance: 60,
   frozen: 0,
   certified: false,
   studentNo: ''
@@ -76,6 +76,17 @@ function ensure() {
 }
 
 function currentUser() { return ensure().user }
+
+/** 修改昵称 */
+function updateNickname(name) {
+  const s = ensure()
+  const n = String(name || '').trim()
+  if (!n) return { code: 1, message: '昵称不能为空' }
+  if (n.length > 12) return { code: 1, message: '昵称不超过 12 个字' }
+  s.user.nickname = n
+  save()
+  return { code: 0 }
+}
 
 /** 实名认证：提交学号即通过（演示环境，实际由管理员审核） */
 function certify(studentNo) {
@@ -392,7 +403,7 @@ function reset() {
 module.exports = {
   init, currentUser, listTasks, myPublished, myAccepted, findTask,
   createTask, acceptTask, confirmTask, cancelTask, listFlows, reconcile, reset,
-  certify, isCertified,
+  certify, isCertified, updateNickname,
   uploadProof, deliverTask, evaluateTask, calcCredit, listEvals,
   notify, listNotices, markAllRead, unreadCount, createAppeal, listAppeals, autoConfirmOverdue
 }
