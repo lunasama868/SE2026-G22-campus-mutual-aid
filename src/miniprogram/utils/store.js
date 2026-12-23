@@ -9,7 +9,7 @@ const DEFAULT_USER = {
   openid: 'demo-openid',
   nickname: '罗嘉昊',
   creditScore: 72,
-  balance: 60,
+  balance: 10,
   frozen: 0,
   certified: false,
   studentNo: ''
@@ -24,18 +24,7 @@ function seedTasks() {
       dorm: '4 号楼', rewardPoint: 10, status: 'PENDING',
       deadline: now + 4 * 3600 * 1000, seed: true, hours: 4
     },
-    {
-      taskNo: 'T1002', type: 'express', publisherId: 'u3', publisherName: '李同学',
-      pickupPoint: '东门快递柜', code: 'A-0912', count: 2,
-      dorm: '7 号楼', rewardPoint: 16, status: 'PENDING',
-      deadline: now + 8 * 3600 * 1000, seed: true, hours: 8
-    },
-    {
-      taskNo: 'T1003', type: 'express', publisherId: 'u4', publisherName: '陈同学',
-      pickupPoint: '菜鸟驿站 1 号柜', code: '3-7-5821', count: 1,
-      dorm: '2 号楼', rewardPoint: 8, status: 'PENDING',
-      deadline: now - 3600 * 1000, seed: true, hours: 0
-    }
+
   ]
 }
 
