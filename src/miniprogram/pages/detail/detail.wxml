@@ -3,7 +3,7 @@
     <text class="bold">{{task.pickupPoint}}</text>
     <text class="reward">{{task.rewardPoint}} 积分</text>
   </view>
-  <view class="line"><text class="muted">取件码</text><text>{{task.code}}</text></view>
+  <view class="line"><text class="muted">取件码</text><text>{{canSeeCode ? task.code : '接单后可见'}}</text></view>
   <view class="line"><text class="muted">送达</text><text>{{task.dorm}}</text></view>
   <view class="line"><text class="muted">件数</text><text>{{task.count}} 件</text></view>
   <view class="line"><text class="muted">发布者</text><text>{{task.publisherName}}</text></view>

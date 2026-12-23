@@ -1,7 +1,7 @@
 const store = require('../../utils/store')
 
 Page({
-  data: { task: null, leftText: '', showLeft: false, isRunner: false, evaluated: false },
+  data: { task: null, leftText: '', showLeft: false, canSeeCode: false, isRunner: false, evaluated: false },
 
   onLoad(q) {
     this.taskNo = q.taskNo
@@ -21,7 +21,8 @@ Page({
     }
     const evaluated = store.listEvals(this.taskNo).some(e => e.fromId === me)
     const showLeft = !!task && (task.status === 'PENDING' || task.status === 'ACCEPTED' || task.status === 'PICKING')
-    this.setData({ task, leftText, showLeft, isRunner: !!(task && task.runnerId === me), evaluated })
+    const canSeeCode = !!task && (task.runnerId === me || task.publisherId === me)
+    this.setData({ task, leftText, showLeft, canSeeCode, isRunner: !!(task && task.runnerId === me), evaluated })
   },
 
   chooseProof() {
