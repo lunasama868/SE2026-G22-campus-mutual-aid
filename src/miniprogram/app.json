@@ -8,7 +8,10 @@
     "pages/auth/auth",
     "pages/evaluate/evaluate",
     "pages/notices/notices",
-    "pages/appeal/appeal"
+    "pages/appeal/appeal",
+    "pages/profile/profile",
+    "pages/points/points",
+    "pages/about/about"
   ],
   "window": {
     "navigationBarTitleText": "校园互助",
