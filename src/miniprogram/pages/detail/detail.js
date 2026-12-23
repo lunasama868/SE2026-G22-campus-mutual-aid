@@ -25,6 +25,10 @@ Page({
     this.setData({ task, leftText, showLeft, canSeeCode, isRunner: !!(task && task.runnerId === me), evaluated })
   },
 
+  previewImg(e) {
+    wx.previewImage({ current: e.currentTarget.dataset.src, urls: this.data.task.imgs || [] })
+  },
+
   chooseProof() {
     wx.chooseImage({
       count: 1,

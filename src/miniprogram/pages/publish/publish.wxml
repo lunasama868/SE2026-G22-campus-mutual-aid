@@ -25,6 +25,16 @@
            bindinput="onInput" data-key="rewardPoint" />
   </view>
   <view class="field">
+    <text class="label">包裹图片</text>
+    <view class="img-row">
+      <view class="img-item" wx:for="{{form.images}}" wx:key="*this">
+        <image class="img" src="{{item}}" mode="aspectFill" bindtap="preview" data-src="{{item}}" />
+        <text class="img-del" bindtap="delImg" data-idx="{{index}}">×</text>
+      </view>
+      <view class="img-add" wx:if="{{form.images.length < 3}}" bindtap="chooseImg">＋</view>
+    </view>
+  </view>
+  <view class="field">
     <text class="label">有效时长</text>
     <picker mode="selector" range="{{hourOptions}}" bindchange="onHours">
       <view class="picker">{{form.hours}} 小时</view>

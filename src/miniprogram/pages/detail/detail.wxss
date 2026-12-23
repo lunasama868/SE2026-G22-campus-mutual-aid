@@ -6,6 +6,8 @@
 }
 .line:last-child { border-bottom: none; }
 .reward { color: #4F46E5; font-weight: 600; font-size: 34rpx; }
+.thumbs { display: flex; flex-wrap: wrap; }
+.thumb { width: 120rpx; height: 120rpx; border-radius: 12rpx; margin-left: 12rpx; }
 .btn-ghost {
   text-align: center;
   color: #64748B;

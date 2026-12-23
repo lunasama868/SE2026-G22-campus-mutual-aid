@@ -3,6 +3,13 @@
     <text class="bold">{{task.pickupPoint}}</text>
     <text class="reward">{{task.rewardPoint}} 积分</text>
   </view>
+  <view class="line" wx:if="{{task.imgs && task.imgs.length}}">
+    <text class="muted">包裹图片</text>
+    <view class="thumbs">
+      <image class="thumb" wx:for="{{task.imgs}}" wx:key="*this" src="{{item}}"
+             mode="aspectFill" bindtap="previewImg" data-src="{{item}}" />
+    </view>
+  </view>
   <view class="line"><text class="muted">取件码</text><text>{{canSeeCode ? task.code : '接单后可见'}}</text></view>
   <view class="line"><text class="muted">送达</text><text>{{task.dorm}}</text></view>
   <view class="line"><text class="muted">件数</text><text>{{task.count}} 件</text></view>

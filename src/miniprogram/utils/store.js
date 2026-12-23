@@ -140,6 +140,7 @@ function createTask(form, idemKey) {
     publisherId: s.user.openid, publisherName: s.user.nickname,
     pickupPoint: form.pickupPoint, code: form.code, count: Number(form.count) || 1,
     dorm: form.dorm, rewardPoint: reward, status: 'PENDING',
+    imgs: (form.images || []).slice(0, 3),
     deadline: Date.now() + (Number(form.hours) || 4) * 3600 * 1000
   }
   s.tasks.unshift(task)

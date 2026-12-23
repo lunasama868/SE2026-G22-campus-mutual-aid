@@ -2,7 +2,7 @@ const store = require('../../utils/store')
 
 Page({
   data: {
-    form: { pickupPoint: '', code: '', dorm: '', count: 1, rewardPoint: 10, hours: 4 },
+    form: { pickupPoint: '', code: '', dorm: '', count: 1, rewardPoint: 10, hours: 4, images: [] },
     hourOptions: [2, 4, 8, 12, 24],
     balance: 0,
     submitting: false
@@ -19,6 +19,28 @@ Page({
 
   onHours(e) {
     this.setData({ 'form.hours': this.data.hourOptions[e.detail.value] })
+  },
+
+  chooseImg() {
+    const left = 3 - this.data.form.images.length
+    if (left <= 0) return
+    wx.chooseImage({
+      count: left,
+      success: (res) => {
+        this.setData({ 'form.images': this.data.form.images.concat(res.tempFilePaths).slice(0, 3) })
+      }
+    })
+  },
+
+  delImg(e) {
+    const idx = e.currentTarget.dataset.idx
+    const arr = this.data.form.images.slice()
+    arr.splice(idx, 1)
+    this.setData({ 'form.images': arr })
+  },
+
+  preview(e) {
+    wx.previewImage({ current: e.currentTarget.dataset.src, urls: this.data.form.images })
   },
 
   submit() {
