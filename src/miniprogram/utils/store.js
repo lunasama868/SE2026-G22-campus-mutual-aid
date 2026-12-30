@@ -8,7 +8,8 @@ const DAY = 24 * 60 * 60 * 1000
 const DEFAULT_USER = {
   openid: 'demo-openid',
   nickname: '罗嘉昊',
-  creditScore: 72,
+  // 与 calcCredit 的 60 分基准保持一致，避免第一次评价后分数被重置
+  creditScore: 60,
   balance: 10,
   frozen: 0,
   certified: false,
@@ -109,23 +110,28 @@ function findTask(taskNo) {
   return ensure().tasks.find(t => t.taskNo === taskNo)
 }
 
-function pushFlow(type, delta, balanceAfter, orderNo, idemKey) {
+function pushFlow(type, delta, balanceAfter, orderNo, idemKey, extra) {
   const s = ensure()
   if (idemKey && s.flows.some(f => f.idemKey === idemKey)) return false
-  s.flows.unshift({
+  s.flows.unshift(Object.assign({
     flowNo: 'FL' + Date.now() + Math.floor(Math.random() * 900 + 100),
     userId: s.user.openid, orderNo: orderNo || '',
     type, delta, balanceAfter, idemKey,
     createdAt: Date.now()
-  })
+  }, extra || {}))
   return true
 }
 
 /** 发布任务：冻结积分（两段式第一步） */
 function createTask(form, idemKey) {
   const s = ensure()
-  if (idemKey && s.flows.some(f => f.idemKey === idemKey)) {
-    return { code: 1, message: '重复请求' }
+  // 幂等：重复提交直接返回首次结果（与 README 语义一致）
+  if (idemKey) {
+    const hit = s.flows.find(f => f.idemKey === idemKey)
+    if (hit) {
+      const first = hit.orderNo && s.tasks.find(t => t.taskNo === hit.orderNo)
+      return { code: 0, message: '重复请求，直接返回首次结果', data: first || null }
+    }
   }
   if (!s.user.certified) return { code: 1, message: '请先完成实名认证' }
   const reward = Number(form.rewardPoint)
@@ -210,7 +216,8 @@ function evaluateTask(taskNo, stars, content) {
 function calcCredit() {
   const s = ensure()
   const done = s.tasks.filter(t => t.runnerId === s.user.openid && t.status === 'DONE').length
-  const breach = s.tasks.filter(t => t.runnerId === s.user.openid && t.status === 'CANCELLED').length
+  // 违约只统计被发布者标记违约（breachTask）后取消的订单
+  const breach = s.tasks.filter(t => t.runnerId === s.user.openid && t.status === 'CANCELLED' && t.breach).length
   const evals = (s.evals || []).filter(e => e.toId === s.user.openid)
   const loss = evals.length
     ? 5 - evals.reduce((a, e) => a + e.stars, 0) / evals.length
@@ -289,8 +296,13 @@ function autoConfirmOverdue(hours) {
       t.finishedAt = now
       t.autoConfirmed = true
       if (t.runnerId === s.user.openid) {
+        // 我是跑腿方：积分入账
         s.user.balance += t.rewardPoint
         pushFlow('EARN', t.rewardPoint, s.user.balance, t.taskNo, 'auto:' + t.taskNo)
+      } else if (t.publisherId === s.user.openid) {
+        // 我是发布者：解冻并划转（单用户 mock 中收款方账号不在本机，金额记入流水 amount）
+        s.user.frozen = Math.max(0, s.user.frozen - t.rewardPoint)
+        pushFlow('TRANSFER', 0, s.user.balance, t.taskNo, 'auto:' + t.taskNo, { amount: t.rewardPoint, toUserId: t.runnerId })
       }
       notify('order', '订单已自动确认', '24 小时未确认，系统已自动完成并划转积分', t.taskNo)
       n++
@@ -329,11 +341,13 @@ function confirmTask(taskNo) {
   const isRunner = t.runnerId === me
 
   if (isPublisher && !isRunner) {
-    // 我是发布者：解冻并支付给跑腿方
+    // 我是发布者：解冻并支付给跑腿方。
+    // 单用户 mock 中跑腿方账号不在本机，本地余额不变（delta=0），
+    // 实际划转金额记入流水 amount 与 toUserId，接入云环境后由 pointTransfer 完成转账。
     s.user.frozen = Math.max(0, s.user.frozen - t.rewardPoint)
     t.status = 'DONE'
     t.finishedAt = Date.now()
-    pushFlow('TRANSFER', 0, s.user.balance, taskNo, 'done:' + taskNo)
+    pushFlow('TRANSFER', 0, s.user.balance, taskNo, 'done:' + taskNo, { amount: t.rewardPoint, toUserId: t.runnerId })
     notify('order', '订单已完成', '积分已划转给跑腿方', taskNo)
   } else if (isRunner) {
     // 我是跑腿方：演示环境下模拟「发布者已确认」，积分入账
@@ -364,6 +378,24 @@ function cancelTask(taskNo) {
   return { code: 0, data: t }
 }
 
+/** 跑腿方违约：发布者对已接单未完成的订单标记违约，取消订单并解冻，违约记录计入跑腿方信用分 */
+function breachTask(taskNo) {
+  const s = ensure()
+  const t = findTask(taskNo)
+  if (!t) return { code: 1, message: '任务不存在' }
+  if (t.publisherId !== s.user.openid) return { code: 1, message: '只有发布者可以标记违约' }
+  if (t.status !== 'ACCEPTED' && t.status !== 'PICKING') return { code: 1, message: '当前状态不可标记违约' }
+  s.user.balance += t.rewardPoint
+  s.user.frozen = Math.max(0, s.user.frozen - t.rewardPoint)
+  t.status = 'CANCELLED'
+  t.breach = true
+  t.cancelledAt = Date.now()
+  pushFlow('UNFREEZE', t.rewardPoint, s.user.balance, taskNo, 'breach:' + taskNo)
+  notify('order', '订单已取消', '跑腿方违约，积分已解冻，将影响其信用分', taskNo)
+  save()
+  return { code: 0, data: t }
+}
+
 function listFlows() { return ensure().flows }
 
 /** 对账：Σ流水 = 余额 + 冻结（演示用） */
@@ -371,8 +403,10 @@ function reconcile() {
   const s = ensure()
   const sum = s.flows.reduce((a, f) => a + f.delta, 0)
   const expectBalance = (s.initialBalance || 0) + sum
+  // 在途冻结：接单后到确认收货前，冻结分仍在（ACCEPTED/PICKING/CONFIRMING 三个阶段都算）
+  const IN_FLIGHT = ['ACCEPTED', 'PICKING', 'CONFIRMING']
   const inFlight = s.tasks
-    .filter(t => t.status === 'ACCEPTED' && t.publisherId === s.user.openid)
+    .filter(t => IN_FLIGHT.includes(t.status) && t.publisherId === s.user.openid)
     .reduce((a, t) => a + t.rewardPoint, 0)
   return {
     flowsSum: sum,
@@ -392,7 +426,7 @@ function reset() {
 
 module.exports = {
   init, currentUser, listTasks, myPublished, myAccepted, findTask,
-  createTask, acceptTask, confirmTask, cancelTask, listFlows, reconcile, reset,
+  createTask, acceptTask, confirmTask, cancelTask, breachTask, listFlows, reconcile, reset,
   certify, isCertified, updateNickname,
   uploadProof, deliverTask, evaluateTask, calcCredit, listEvals,
   notify, listNotices, markAllRead, unreadCount, createAppeal, listAppeals, autoConfirmOverdue

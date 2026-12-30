@@ -3,7 +3,7 @@
   "miniprogramRoot": "miniprogram/",
   "cloudfunctionRoot": "cloudfunctions/",
   "projectname": "SE2026-G22-campus-mutual-aid",
-  "appid": "touristappid",
+  "appid": "wxafbffa6f52e005fe",
   "setting": {
     "urlCheck": false,
     "es6": true,
@@ -14,5 +14,6 @@
   },
   "compileType": "miniprogram",
   "libVersion": "3.5.0",
-  "condition": {}
+  "condition": {},
+  "isGameTourist": false
 }

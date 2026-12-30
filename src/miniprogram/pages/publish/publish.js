@@ -8,6 +8,11 @@ Page({
     submitting: false
   },
 
+  onLoad() {
+    // 幂等键在同一次发布尝试中复用：失败重试命中同一键，store 直接返回首次结果
+    this.idemKey = null
+  },
+
   onShow() {
     this.setData({ balance: store.currentUser().balance })
   },
@@ -54,14 +59,15 @@ Page({
     }
 
     this.setData({ submitting: true })
-    // 幂等键：同一次提交重试不会重复扣分
-    const idemKey = 'freeze:' + Date.now()
-    const res = store.createTask(f, idemKey)
+    // 幂等键：同一次提交重试复用同一个键，不会重复扣分；成功后作废
+    if (!this.idemKey) this.idemKey = 'freeze:' + Date.now() + '-' + Math.floor(Math.random() * 1e6)
+    const res = store.createTask(f, this.idemKey)
     this.setData({ submitting: false })
 
     if (res.code !== 0) {
       return wx.showToast({ title: res.message, icon: 'none' })
     }
+    this.idemKey = null
     wx.showToast({ title: '已发布，积分已冻结', icon: 'success' })
     setTimeout(() => wx.navigateBack(), 700)
   }
